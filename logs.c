@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 static enum LOG_MODES g_mode = LOG_OFF;
-static FILE *g_stream = NULL;
+static FILE* g_stream = NULL;
 
 int log_init(enum LOG_MODES mode)
 {

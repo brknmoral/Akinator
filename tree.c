@@ -2,7 +2,7 @@
 #include "logs.h"
 /*Constants*/
 const int POISON_VALUE    = -17;
-
+const int DUMP_STYLE      = 15;
 /*Func Prototypes*/
 /*Dump func*/
 static int  Node_Dump       (const struct Node* node, FILE* f);
@@ -39,9 +39,9 @@ struct Node* Create_New_Node(char* data)
 {
     struct Node* new_node = (struct Node*)calloc(1, sizeof(*new_node));
 
-    if (new_node == NULL){MAKEPROBLEM(NULL);}
+    if (new_node == NULL){WRITE_ERROR(TREE_ERR_ZERO_PTR);}
 
-    new_node->value  = data;
+    new_node->value  = strdup(data);
     new_node->left   = NULL;
     new_node->right  = NULL;
     new_node->parent = NULL;
@@ -66,12 +66,12 @@ struct Node* Insert_New_Elem( struct Node* new_tree_elem , struct Node* node)
 
     printf(PINK"Current Node Info:\n"RESET);
     printf("Node <%p>\n", node);
-    printf("value = {%lg}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
+    printf("value = {%s}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
            node->value,          node->left,       node->right,       node->parent);
     
     printf(GREEN "New node INFO:\n" RESET);
     printf("New_node <%p>\n", new_tree_elem);
-    printf("value = {%lg}, left_child = <%p>, right_child = <%p>, parent = <%p>\n",
+    printf("value = {%s}, left_child = <%p>, right_child = <%p>, parent = <%p>\n",
            new_tree_elem->value, new_tree_elem->left, new_tree_elem->right, new_tree_elem->parent);
     
 
@@ -93,12 +93,12 @@ struct Node* Insert_New_Elem( struct Node* new_tree_elem , struct Node* node)
 
     printf(PINK"Current Node Info:\n"RESET);
     printf("Node <%p>\n", node);
-    printf("value = {%lg}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
+    printf("value = {%s}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
            node->value,          node->left,       node->right,       node->parent);
     
     printf(GREEN "New node INFO:\n" RESET);
     printf("New_node <%p>\n", new_tree_elem);
-    printf("value = {%lg}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
+    printf("value = {%s}, left_ child = <%p>, right_child = <%p>, parent = <%p>\n",
            new_tree_elem->value, new_tree_elem->left, new_tree_elem->right, new_tree_elem->parent);
     printf(BLUE"--------------------------\n"RESET);
 
@@ -108,9 +108,13 @@ struct Node* Insert_New_Elem( struct Node* new_tree_elem , struct Node* node)
 int Tree_Dump_Start(struct Node* root)
 {
     FILE* f = fopen("TreeDump.dot","w");
+    if (f == NULL)
+    {
+        MAKEPROBLEM(TREE_ERR_ZERO_PTR);
+    }
 
     Start_Graphviz(f);
-
+    //printf("Im going in Tree_Dump\n");
     Tree_Dump(root, f);
 
     End_Graphviz(f);
@@ -149,16 +153,21 @@ static void Tree_Dump(struct Node* root, FILE* f)
 
 static int Node_Dump(const struct Node* node, FILE* f)
 {
+    const char* dump_style = NULL;
+    if (node->left == NULL && node->right == NULL){dump_style = "ellipse";}
+
+    else{dump_style = "Mrecord";}
     if(node != 0)
     {
         //LOG_INFO("Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=Mrecord,label=\"{data= %lg| {left_child = %p | right_child = %p}}\" ]\n",
         //        node, node->value, node->left, node->right);
-        fprintf(f, "Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=Mrecord,label=\"{data= %lg| ptr = %p | parent = %p |{left_child = %p | right_child = %p}}\" ]\n",
-                       node, node->value, node, node->parent, node->left, node->right);
+        fprintf(f,"Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=%s,label=\"%s\" ]\n", node, dump_style, node->value);
+        //fprintf(f, "Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=%s,label=\"{data= %s| ptr = %p | parent = %p |{left_child = %p | right_child = %p}}\" ]\n",
+        //               node, dump_style, node->value, node, node->parent, node->left, node->right);
         //LOG_ERROR("Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=Mrecord,label=\"{data= %lg| ptr = %p | parent = %p |{left_child = %p | right_child = %p}}\" ]\n",
         //        node,  node->value,   node, node->parent       node->left, node->right);
     }
-    return -1;
+    return 0;
 }
 
 // void Choose_Operation(struct Node* root, void (*dump_function)(struct Node* node))
@@ -169,7 +178,7 @@ static int Node_Dump(const struct Node* node, FILE* f)
 void Preorder_Dump(struct Node* cur_node)
 {
     printf("(");
-    printf("%lg",cur_node->value);
+    printf("%s",cur_node->value);
     if (cur_node->left != NULL)
     {
         //printf(BLUE "value = {%lg}, left_child = <%p>, right_child = <%p>, parent = <%p>\n" RESET,
@@ -212,7 +221,7 @@ void Postorder_Dump(struct Node* cur_node)
     {
         Postorder_Dump(cur_node->left);
     }
-    printf("%lg", cur_node->value);
+    printf("%s", cur_node->value);
 
     if(cur_node->right != NULL)
     {
@@ -237,10 +246,11 @@ void Tree_Clear(struct Node* node)
 {
     if (node != NULL)
     {
+        free(node->value);
         Tree_Clear(node->left);
         Tree_Clear(node->right);
+        free(node);
     }
-    free(node);
 }
 
 static void End_Graphviz(FILE* f)
@@ -261,12 +271,12 @@ void Dump_OneChild_Nodes(struct Node* node)
         return;
     if (node -> left != 0 && node->right == 0)
     {
-        printf("Elem%p {data= %lg| ptr = %p | parent = %p |{left_child = %p | right_child = %p}\n",
+        printf("Elem%p {data= %s| ptr = %p | parent = %p |{left_child = %p | right_child = %p}\n",
                        node, node->value, node, node->parent, node->left, node->right);
     }
     if (node -> left == 0 && node->right != 0)
     {
-        printf("Elem%p {data= %lg| ptr = %p | parent = %p |{left_child = %p | right_child = %p}\n",
+        printf("Elem%p {data= %s| ptr = %p | parent = %p |{left_child = %p | right_child = %p}\n",
                        node, node->value, node, node->parent, node->left, node->right);
     }
     Dump_OneChild_Nodes(node->right);

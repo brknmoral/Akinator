@@ -10,24 +10,34 @@ enum Akinator_ERRORS
     AKINATOR_NO_SPACES          = -13,
     AKINATOR_ERROR_ZERO_PTR     = -23,
     AKINATOR_NO_SLASH_N         = -29,
+    AKINATOR_ERROR_NO_COPY      = -31
 };
 
 struct Node* Parse_Node(FILE* f);
 static int Del_SlashN  (char buffer[]);
+char* Copy_String      (const char* text);
 
 
 int main(void)
 {
-    FILE* file = fopen("akinator.txt","r");
+    log_init(0);
     
-    Parse_Node(file);
+    FILE* file = fopen("akinator.txt","r");
+    if (file == NULL)
+    {
+        MAKEPROBLEM(AKINATOR_ERROR_ZERO_PTR);
+    }
 
+    struct Node* root = Parse_Node(file);
+    Tree_Dump_Start(root);
+
+    Tree_Clear(root);
     fclose(file);
 }
 
 struct Node* Parse_Node(FILE* f)
 {
-    if (f == NULL){MAKEPROBLEM(-EINVAL);}
+    if (f == NULL){WRITE_ERROR(-EINVAL);}
 
     char buffer[MAX_STRING_SIZE];
     char type = ' ';
@@ -40,38 +50,47 @@ struct Node* Parse_Node(FILE* f)
     Del_SlashN(buffer);
 
     type = buffer[0];
-
+ 
     char* space_ptr = strchr(buffer, ' ');
-    if (space_ptr == NULL){MAKEPROBLEM((struct Node*)AKINATOR_NO_SPACES, "Unable to find spaces");}
+    if (space_ptr == NULL){WRITE_ERROR(AKINATOR_NO_SPACES, "Unable to find spaces");}
 
-    char* text = space_ptr + 1;
+    const char* text = space_ptr + 1;
 
+
+    char* copy_text = Copy_String(text);
+
+    printf("Comming string:\n");
     printf("<%s>\n", buffer);
-    printf("{%c}\n", type);
-    printf("<%s>\n", text);
+    printf(PINK"CHOOSE TYPE\n"RESET);
+    //printf("{%c}\n", type);
+    //printf("<%s>\n", text);
     if (type == 'Q')
     {
-        struct Node* node = Create_New_Node(text);
-        printf("=====Node Info=====\n");
-        printf("Node_data = {%s}\n", node->value);
-        printf("===================\n");
+        struct Node* node = Create_New_Node(copy_text);
+        printf(YELLOW"TYPE Q:\n"RESET);
+        printf("command = %c\n", type);
+        printf("str_text = {%s}\n", node->value);
+        //printf("Node_left = <%p>, Node_right = <%p>\n", node->left, node->right);
+        free(copy_text);
         node->left  = Parse_Node(f);
         node->right = Parse_Node(f);
-        printf("Node_left = <%p>, Node_right = <%p>\n", node->left, node->right);
         return node;
     }
     else if(type == 'A')
     {
-        struct Node* node = Create_New_Node(text);
-        printf("Type = A:  text = {%s}, node_ptr = <$p>\n", node->value, node);
+        struct Node* node = Create_New_Node(copy_text);
+        printf(BLUE"TYPE A:\n"RESET);
+        printf("command = %c\n", type);
+        printf("str_text = {%s}, node_ptr = <%p>\n", node->value, node);
+        free(copy_text);
         return node;
     }
     else
     {
         printf("type = %c\n", type);
-        MAKEPROBLEM((struct Node*)AKINATOR_ERROR_COMMAND_TYPE);
+        free(copy_text);
+        WRITE_ERROR(AKINATOR_ERROR_COMMAND_TYPE);
     }
-
 }
 
 static int Del_SlashN(char buffer[])
@@ -89,4 +108,18 @@ static int Del_SlashN(char buffer[])
             }
         }
     return 0;
+}
+
+char* Copy_String(const char* text)
+{
+    if (text == NULL){WRITE_ERROR(AKINATOR_ERROR_ZERO_PTR);}
+
+    size_t string_len = strlen(text);
+    char* copy = (char*)calloc(1, string_len + 1);
+    if (copy == NULL){WRITE_ERROR(AKINATOR_ERROR_ZERO_PTR);}
+
+    void* tmp_ptr = mempcpy(copy, text, string_len);
+    if (tmp_ptr == NULL){WRITE_ERROR(AKINATOR_ERROR_NO_COPY);}
+
+    return copy;
 }

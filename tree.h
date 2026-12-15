@@ -5,18 +5,22 @@
 #include <string.h>
 #include <errno.h>
 
+#define RED     "\033[1;31m"
+#define GREEN   "\033[1;32m"
+#define RESET   "\033[0m"
+
 /*Some dbg macroses*/
 #define SAY_FUNC(   func_name){printf("Im in %s\n", func_name);}
 #define DUMP_PEREM( name_x, x){printf("%s == <%d>\n", name_x, x);}
 
 /*my macros*/
 #define MAKEPROBLEM(ret_value, ...){                                                \
-    printf(RED "ERROR, err = %d, in %s:%d\n" RESET, ret_value, __FILE__, __LINE__); \
+    printf(RED"ERROR, err = %d, in %s:%d\n"RESET, ret_value, __FILE__, __LINE__); \
     printf("\n");                                                                   \
     return ret_value;                                                               \
 }
 #define WRITE_ERROR(ret_value, ...){                                                \
-    printf(RED "ERROR, err = %d, in %s:%d\n" RESET, ret_value, __FILE__, __LINE__); \
+    printf(RED"ERROR, err = %d, in %s:%d\n"RESET, ret_value, __FILE__, __LINE__); \
     printf("\n");                                                                   \
     return NULL;                                                               \
 }

@@ -1,0 +1,11 @@
+digraph structs {
+    rankdir=HB;
+    bgcolor = "seagreen";
+Elem0x7700915e0040 [style=filled, fillcolor="#fff8dc", shape=Mrecord,label="Is this subject connected with Znamenskaya?" ]
+Elem0x7700915e0040 -> Elem0x7700915e0070;
+Elem0x7700915e0070 [style=filled, fillcolor="#fff8dc", shape=ellipse,label="Math analis" ]
+Elem0x7700915e0040 -> Elem0x7700915e00d0;
+Elem0x7700915e00d0 [style=filled, fillcolor="#fff8dc", shape=Mrecord,label="Is Ovchinskiy teacher?" ]
+Elem0x7700915e00d0 -> Elem0x7700915e0130;
+Elem0x7700915e0130 [style=filled, fillcolor="#fff8dc", shape=ellipse,label="Physics" ]
+}
