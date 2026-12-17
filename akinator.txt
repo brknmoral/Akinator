@@ -1,4 +1,6 @@
 Q Is this subject connected with Znamenskaya?
-A Math analis
+A Math analysis
 Q Is Ovchinskiy teacher?
 A Physics
+Q Is this man like discrete analysis?
+A Nikita Pletnev

@@ -32,6 +32,7 @@ struct Node
     struct Node* left;
     struct Node* right;
     struct Node* parent;
+    int          on_path;
 
 };
 

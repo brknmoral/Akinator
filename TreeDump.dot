@@ -1,11 +1,15 @@
 digraph structs {
     rankdir=HB;
     bgcolor = "seagreen";
-Elem0x7700915e0040 [style=filled, fillcolor="#fff8dc", shape=Mrecord,label="Is this subject connected with Znamenskaya?" ]
-Elem0x7700915e0040 -> Elem0x7700915e0070;
-Elem0x7700915e0070 [style=filled, fillcolor="#fff8dc", shape=ellipse,label="Math analis" ]
-Elem0x7700915e0040 -> Elem0x7700915e00d0;
-Elem0x7700915e00d0 [style=filled, fillcolor="#fff8dc", shape=Mrecord,label="Is Ovchinskiy teacher?" ]
-Elem0x7700915e00d0 -> Elem0x7700915e0130;
-Elem0x7700915e0130 [style=filled, fillcolor="#fff8dc", shape=ellipse,label="Physics" ]
+Elem0x784fa47e0050 [style=filled, fontcolor = "#ffc0cb", fillcolor= "#103687", shape=Mrecord,label="Is this subject connected with Znamenskaya?" ]
+Elem0x784fa47e0050 -> Elem0x784fa47e00d0 ;
+Elem0x784fa47e00d0 [style=filled, fontcolor = "#5b5b5b", fillcolor= "#fff8dc", shape=ellipse,label="Math analysis" ]
+Elem0x784fa47e0050 -> Elem0x784fa47e0110 [color = "#9a0040", penwidth=3];
+Elem0x784fa47e0110 [style=filled, fontcolor = "#ffc0cb", fillcolor= "#103687", shape=Mrecord,label="Is Ovchinskiy teacher?" ]
+Elem0x784fa47e0110 -> Elem0x784fa47e0150 ;
+Elem0x784fa47e0150 [style=filled, fontcolor = "#5b5b5b", fillcolor= "#fff8dc", shape=ellipse,label="Physics" ]
+Elem0x784fa47e0110 -> Elem0x784fa47e01d0 [color = "#9a0040", penwidth=3];
+Elem0x784fa47e01d0 [style=filled, fontcolor = "#ffc0cb", fillcolor= "#103687", shape=Mrecord,label="Is this man like discrete analysis?" ]
+Elem0x784fa47e01d0 -> Elem0x784fa47e0250 [color = "#9a0040", penwidth=3];
+Elem0x784fa47e0250 [style=filled, fontcolor = "#ffc0cb", fillcolor= "#103687", shape=ellipse,label="Nikita Pletnev" ]
 }

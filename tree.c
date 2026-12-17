@@ -27,10 +27,11 @@ int Tree_Init(struct Node* root)
     SAY_FUNC("Tree_Init");
     if (root == NULL){MAKEPROBLEM(TREE_ERR_ZERO_PTR);}
 
-    root->value  = NULL;//POISON_VALUE;
-    root->parent = NULL;
-    root->left   = NULL;
-    root->right  = NULL;
+    root->value   = NULL;//POISON_VALUE;
+    root->parent  = NULL;
+    root->left    = NULL;
+    root->right   = NULL;
+    root->on_path = POISON_VALUE;
     
     return TREE_OK;
 }
@@ -132,20 +133,22 @@ int Tree_Dump_Start(struct Node* root)
 static void Tree_Dump(struct Node* root, FILE* f)
 {
     if (root == NULL)
-        return;
-
+    return;
+    
     Node_Dump(root, f);
     
     if (root->left != NULL) 
     {
-        fprintf(f, "Elem%p -> Elem%p;\n", root, root->left);
+        const char* arrow_style1 = root->on_path && root->left->on_path ? "[color = \"#9a0040\", penwidth=3]" : "";
+        fprintf(f, "Elem%p -> Elem%p %s;\n", root, root->left, arrow_style1);
 
         Tree_Dump(root->left, f);
     }
 
     if (root->right != NULL) 
     {
-        fprintf(f, "Elem%p -> Elem%p;\n", root, root->right);
+        const char* arrow_style2 = root->on_path && root->right->on_path ? "[color = \"#9a0040\", penwidth=3]" : "";
+        fprintf(f, "Elem%p -> Elem%p %s;\n", root, root->right, arrow_style2);
 
         Tree_Dump(root->right, f);
     }
@@ -154,14 +157,17 @@ static void Tree_Dump(struct Node* root, FILE* f)
 static int Node_Dump(const struct Node* node, FILE* f)
 {
     const char* dump_style = NULL;
+    const char* fill_color = node->on_path ? "#103687" : "#fff8dc";
+    const char* fontcolor = node->on_path ? "#ffc0cb" : "#5b5b5b";
     if (node->left == NULL && node->right == NULL){dump_style = "ellipse";}
 
     else{dump_style = "Mrecord";}
+
     if(node != 0)
     {
+        fprintf(f,"Elem%p [style=filled, fontcolor = \"%s\", fillcolor= \"%s\", shape=%s,label=\"%s\" ]\n", node, fontcolor, fill_color, dump_style, node->value);
         //LOG_INFO("Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=Mrecord,label=\"{data= %lg| {left_child = %p | right_child = %p}}\" ]\n",
         //        node, node->value, node->left, node->right);
-        fprintf(f,"Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=%s,label=\"%s\" ]\n", node, dump_style, node->value);
         //fprintf(f, "Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=%s,label=\"{data= %s| ptr = %p | parent = %p |{left_child = %p | right_child = %p}}\" ]\n",
         //               node, dump_style, node->value, node, node->parent, node->left, node->right);
         //LOG_ERROR("Elem%p [style=filled, fillcolor=\"#fff8dc\", shape=Mrecord,label=\"{data= %lg| ptr = %p | parent = %p |{left_child = %p | right_child = %p}}\" ]\n",

@@ -1,5 +1,6 @@
 #include "tree.h"
 #include "logs.h"
+#include <stdbool.h>
 
 const int MAX_STRING_SIZE = 256;
 
@@ -10,17 +11,20 @@ enum Akinator_ERRORS
     AKINATOR_NO_SPACES          = -13,
     AKINATOR_ERROR_ZERO_PTR     = -23,
     AKINATOR_NO_SLASH_N         = -29,
-    AKINATOR_ERROR_NO_COPY      = -31
+    AKINATOR_ERROR_NO_COPY      = -31,
+    AKINATOR_ERROR_IO           = -EIO,
 };
 
-struct Node* Parse_Node(FILE* f);
-static int Del_SlashN  (char buffer[]);
-char* Copy_String      (const char* text);
+struct Node* Parse_Node (FILE* f);
+static int Del_SlashN   (char buffer[]);
+char* Copy_String       (const char* text);
+int Play                (struct Node* node);
+static void Clear_Buffer();
 
 
 int main(void)
 {
-    log_init(0);
+    //log_init(0);
     
     FILE* file = fopen("akinator.txt","r");
     if (file == NULL)
@@ -29,6 +33,8 @@ int main(void)
     }
 
     struct Node* root = Parse_Node(file);
+    
+    Play(root);
     Tree_Dump_Start(root);
 
     Tree_Clear(root);
@@ -122,4 +128,48 @@ char* Copy_String(const char* text)
     if (tmp_ptr == NULL){WRITE_ERROR(AKINATOR_ERROR_NO_COPY);}
 
     return copy;
+}
+
+int Play(struct Node* node)
+{
+    while (node != NULL)
+    {
+        node->on_path = 1;
+
+        if(node->left == NULL && node->right == NULL)
+        {
+            printf("Answer is {"GREEN"%s"RESET"}\n", node->value);
+            return 0;
+        }
+        printf("%s\n",node->value);
+
+        char answer = ' ';
+        printf("Your answer should be (y/n)\n");
+        while (true)
+        {
+            int tmp = scanf("%c", &answer);
+            Clear_Buffer();
+            if (tmp != 1){MAKEPROBLEM(AKINATOR_ERROR_IO);}
+
+            if      (answer == 'y'){node = node->left; break;}
+            else if (answer == 'n'){node = node->right;break;}
+
+            else
+            {
+                printf(RED"Wrong answer\n"RESET);
+                printf("Try again");
+            }
+        }
+
+    }
+    return 0;
+}
+
+static void Clear_Buffer()
+{
+    int c = 0;
+    do{
+        c = getchar();
+    }
+    while (c != '\n' && c != EOF);
 }
